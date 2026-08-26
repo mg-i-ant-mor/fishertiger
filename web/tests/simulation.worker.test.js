@@ -316,3 +316,35 @@ test("completed overview roles are not urgent", () => {
   assert.ok(completed.every((item) => item.urgency === "COMPLETO"));
   assert.equal(result.priorities.at(-1).urgency, "COMPLETO");
 });
+
+test("overview suggestions exclude assigned players and fill open slots by value", () => {
+  const best = player("A", 20, { nome: "Best" });
+  const good = player("A", 12, { nome: "Good" });
+  const weak = player("A", 4, { nome: "Weak" });
+  const bought = player("A", 30, { nome: "Bought" });
+  const teams = [team("Mine", 100, { A: 2 })];
+
+  // The caller filters the pool; `bought` never reaches the worker.
+  const result = evaluateOverview({
+    teams,
+    remaining: [weak, good, best],
+    assigned: { [bought.id]: { owner: 0, price: 30 } },
+  });
+  const suggestions = result.rolePlan.A.suggestions;
+
+  assert.equal(suggestions.length, 2, "one suggestion per open slot");
+  assert.deepEqual(
+    suggestions.map((item) => item.name),
+    ["Best", "Good"],
+    "ordered by projected value",
+  );
+  assert.ok(
+    suggestions.every((item) => item.name !== "Bought"),
+    "assigned players are never suggested",
+  );
+  assert.ok(
+    suggestions[0].projectedValue > suggestions[1].projectedValue,
+    "each suggestion exposes the projected value used to rank it",
+  );
+  assert.deepEqual(result.rolePlan.P.suggestions, [], "full roles suggest nothing");
+});
