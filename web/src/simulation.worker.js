@@ -370,7 +370,7 @@ export const evaluateOverview = (data = {}) => {
     roles.map((role) => {
       const available = pool.filter((item) => item.ruolo === role);
       const planned = available
-        .map((item) => ({ value: valueFor(item), cost: costFor(item) }))
+        .map((item) => ({ player: item, value: valueFor(item), cost: costFor(item) }))
         .sort((a, b) => b.value - a.value || a.cost - b.cost)
         .slice(0, needs[role]);
       return [
@@ -381,6 +381,14 @@ export const evaluateOverview = (data = {}) => {
           available: available.length,
           scarcity: Number(scarcity[role].ratio.toFixed(3)),
           estimatedSpend: planned.reduce((sum, item) => sum + item.cost, 0),
+          suggestions: planned.map((item) => ({
+            id: item.player.id,
+            name: item.player.nome,
+            role: item.player.ruolo,
+            team: item.player.squadra,
+            projectedValue: rounded(item.value),
+            estimatedCost: item.cost,
+          })),
           budgetTarget: rounded(budgetPlan[role].target),
           budgetSpent: rounded(budgetPlan[role].spent),
           budgetRemaining: rounded(budgetPlan[role].remaining),

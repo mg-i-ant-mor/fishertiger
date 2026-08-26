@@ -1102,7 +1102,7 @@ function AuctionStrategy({ advice }) {
   );
 }
 
-function AuctionOverview({ overview }) {
+function AuctionOverview({ overview, onPick, openPlayer }) {
   if (!overview) return null;
   return (
     <section
@@ -1143,6 +1143,47 @@ function AuctionOverview({ overview }) {
             </article>
           );
         })}
+      </div>
+      <div className="overview-suggestions">
+        <h3>Suggerimenti per ruolo</h3>
+        {overview.priorities.some(
+          (priority) => overview.rolePlan[priority.role].suggestions?.length,
+        ) ? (
+          overview.priorities
+            .filter(
+              (priority) => overview.rolePlan[priority.role].suggestions?.length,
+            )
+            .map((priority) => (
+              <div className="suggestion-role" key={priority.role}>
+                <span className={`role ${priority.role}`}>{priority.role}</span>
+                <ul>
+                  {overview.rolePlan[priority.role].suggestions.map(
+                    (suggestion) => (
+                      <li key={suggestion.id}>
+                        <button
+                          type="button"
+                          onClick={() => onPick?.(suggestion.id)}
+                        >
+                          <b>{suggestion.name}</b>
+                          <small>{suggestion.team}</small>
+                        </button>
+                        <span>stima {suggestion.estimatedCost} cr.</span>
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => openPlayer?.(suggestion.id)}
+                        >
+                          scheda
+                        </button>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </div>
+            ))
+        ) : (
+          <p>Rosa completa: nessun suggerimento da mostrare.</p>
+        )}
       </div>
       <p className="market-line">
         Mercato rilevato: <b>{overview.summary.marketInflation.toFixed(2)}x</b>{" "}
@@ -1512,7 +1553,17 @@ function Auction({ data, openPlayer, rules, profileId }) {
           </small>
         </div>
       </section>
-      <AuctionOverview overview={overviewAdvice} />
+      <AuctionOverview
+        overview={overviewAdvice}
+        onPick={(id) => {
+          const candidate = data.players.find((p) => p.id === id);
+          if (candidate) selectPlayer(candidate);
+        }}
+        openPlayer={(id) => {
+          const candidate = data.players.find((p) => p.id === id);
+          if (candidate) openPlayer(candidate);
+        }}
+      />
       <p
         className={`auction-status ${messageType}`}
         role="status"
