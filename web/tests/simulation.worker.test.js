@@ -342,5 +342,9 @@ test("overview suggestions exclude assigned players and fill open slots by value
     suggestions.every((item) => item.name !== "Bought"),
     "assigned players are never suggested",
   );
+  assert.ok(
+    suggestions[0].projectedValue > suggestions[1].projectedValue,
+    "each suggestion exposes the projected value used to rank it",
+  );
   assert.deepEqual(result.rolePlan.P.suggestions, [], "full roles suggest nothing");
 });

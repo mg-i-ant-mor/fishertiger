@@ -1167,7 +1167,10 @@ function AuctionOverview({ overview, onPick, openPlayer }) {
                           <b>{suggestion.name}</b>
                           <small>{suggestion.team}</small>
                         </button>
-                        <span>stima {suggestion.estimatedCost} cr.</span>
+                        <span>
+                          {suggestion.projectedValue} pt · stima{" "}
+                          {suggestion.estimatedCost} cr.
+                        </span>
                         <button
                           type="button"
                           className="link"
